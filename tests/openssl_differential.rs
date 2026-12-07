@@ -4,7 +4,7 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::PathBuf;
 use std::process::{Command, Output};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 const OPENSSL: &str = "openssl";
 // RFC 8410 PKCS#8 and SubjectPublicKeyInfo headers, followed by the raw key.
@@ -17,7 +17,7 @@ struct TestDir(PathBuf);
 
 impl TestDir {
     fn new() -> Self {
-        static NEXT: AtomicU64 = AtomicU64::new(0);
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
 
         loop {
             let id = NEXT.fetch_add(1, Ordering::Relaxed);
