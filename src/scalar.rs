@@ -127,7 +127,10 @@ impl Scalar {
     /// Returns `self * rhs mod q`.
     pub fn mul(&self, rhs: &Self) -> Self {
         // The 14-limb product is zero-extended to 15 limbs.
-        reduce_wide(&schoolbook_mul::<7, 7, 15, 0, 7>(&self.0, &rhs.0))
+        let mut product = schoolbook_mul::<7, 7, 15, 0, 7>(&self.0, &rhs.0);
+        let result = reduce_wide(&product);
+        Zeroize::zeroize(&mut product);
+        result
     }
 
     /// Returns `-self mod q`.

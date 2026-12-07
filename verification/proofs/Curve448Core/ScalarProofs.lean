@@ -1051,6 +1051,8 @@ theorem rust_scalar_mul_spec {a b : scalar.Scalar} (_ha : ValidRust a) (_hb : Va
     change digit p 14 < 2 ^ 16
     omega
   obtain ⟨r, hr, hv, hm⟩ := rust_scalar_reduce_wide_spec p htop
-  exact ⟨r, by simp only [scalar.Scalar.mul, hp, bind_ok, hr], hv, by rw [hm, hpv]⟩
+  obtain ⟨_, hw⟩ := _root_.Array.Insts.ZeroizeZeroize.zeroize_succeeds
+    (zeroize.Zeroize.Blanket U64.Insts.ZeroizeDefaultIsZeroes) (fun _ => ⟨0#u64, rfl⟩) p
+  exact ⟨r, by simp only [scalar.Scalar.mul, hp, hr, hw, bind_ok], hv, by rw [hm, hpv]⟩
 
 end Curve448Core.ScalarProofs

@@ -3184,7 +3184,7 @@ def scalar.Q : Array Std.U64 7#usize :=
     ]
 
 /-- [curve448::scalar::sub_limbs]: loop body 0:
-    Source: 'src/scalar.rs', lines 207:4-213:5 -/
+    Source: 'src/scalar.rs', lines 210:4-216:5 -/
 @[rust_loop_body]
 def scalar.sub_limbs_loop.body
   (a : Array Std.U64 7#usize) (b : Array Std.U64 7#usize) (borrow : Bool)
@@ -3205,7 +3205,7 @@ def scalar.sub_limbs_loop.body
   else ok (done (borrow, difference))
 
 /-- [curve448::scalar::sub_limbs]: loop 0:
-    Source: 'src/scalar.rs', lines 207:4-213:5 -/
+    Source: 'src/scalar.rs', lines 210:4-216:5 -/
 @[rust_loop]
 def scalar.sub_limbs_loop
   (a : Array Std.U64 7#usize) (b : Array Std.U64 7#usize) (borrow : Bool)
@@ -3218,7 +3218,7 @@ def scalar.sub_limbs_loop
     (borrow, difference, i)
 
 /-- [curve448::scalar::sub_limbs]:
-    Source: 'src/scalar.rs', lines 203:0-215:1 -/
+    Source: 'src/scalar.rs', lines 206:0-218:1 -/
 def scalar.sub_limbs
   (a : Array Std.U64 7#usize) (b : Array Std.U64 7#usize) :
   Result ((Array Std.U64 7#usize) × subtle.Choice)
@@ -3231,7 +3231,7 @@ def scalar.sub_limbs
   ok (difference1, c)
 
 /-- [curve448::scalar::subtract_q]: loop body 0:
-    Source: 'src/scalar.rs', lines 222:4-225:5 -/
+    Source: 'src/scalar.rs', lines 225:4-228:5 -/
 @[rust_loop_body]
 def scalar.subtract_q_loop.body
   (limbs : Array Std.U64 7#usize) (difference : Array Std.U64 7#usize)
@@ -3251,7 +3251,7 @@ def scalar.subtract_q_loop.body
   else ok (done reduced)
 
 /-- [curve448::scalar::subtract_q]: loop 0:
-    Source: 'src/scalar.rs', lines 222:4-225:5 -/
+    Source: 'src/scalar.rs', lines 225:4-228:5 -/
 @[rust_loop]
 def scalar.subtract_q_loop
   (limbs : Array Std.U64 7#usize) (difference : Array Std.U64 7#usize)
@@ -3264,7 +3264,7 @@ def scalar.subtract_q_loop
     (reduced, i)
 
 /-- [curve448::scalar::subtract_q]:
-    Source: 'src/scalar.rs', lines 218:0-227:1 -/
+    Source: 'src/scalar.rs', lines 221:0-230:1 -/
 def scalar.subtract_q
   (limbs : Array Std.U64 7#usize) : Result (Array Std.U64 7#usize) := do
   let (difference, borrow) ← scalar.sub_limbs limbs scalar.Q
@@ -3272,7 +3272,7 @@ def scalar.subtract_q
   scalar.subtract_q_loop limbs difference borrow reduced 0#usize
 
 /-- [curve448::scalar::adc]:
-    Source: 'src/scalar.rs', lines 186:0-190:1 -/
+    Source: 'src/scalar.rs', lines 189:0-193:1 -/
 def scalar.adc
   (a : Std.U64) (b : Std.U64) (carry : Std.U64) :
   Result (Std.U64 × Std.U64)
@@ -3288,7 +3288,7 @@ def scalar.adc
   ok (i5, carry1)
 
 /-- [curve448::scalar::add_limbs]: loop body 0:
-    Source: 'src/scalar.rs', lines 196:4-199:5 -/
+    Source: 'src/scalar.rs', lines 199:4-202:5 -/
 @[rust_loop_body]
 def scalar.add_limbs_loop.body
   (a : Array Std.U64 7#usize) (b : Array Std.U64 7#usize) (carry : Std.U64)
@@ -3307,7 +3307,7 @@ def scalar.add_limbs_loop.body
   else ok (done sum)
 
 /-- [curve448::scalar::add_limbs]: loop 0:
-    Source: 'src/scalar.rs', lines 196:4-199:5 -/
+    Source: 'src/scalar.rs', lines 199:4-202:5 -/
 @[rust_loop]
 def scalar.add_limbs_loop
   (a : Array Std.U64 7#usize) (b : Array Std.U64 7#usize) (carry : Std.U64)
@@ -3319,7 +3319,7 @@ def scalar.add_limbs_loop
     (carry, sum, i)
 
 /-- [curve448::scalar::add_limbs]:
-    Source: 'src/scalar.rs', lines 192:0-201:1 -/
+    Source: 'src/scalar.rs', lines 195:0-204:1 -/
 def scalar.add_limbs
   (a : Array Std.U64 7#usize) (b : Array Std.U64 7#usize) :
   Result (Array Std.U64 7#usize)
@@ -3337,7 +3337,7 @@ def scalar.Scalar.add
   ok a1
 
 /-- [curve448::scalar::{impl core::ops::arith::Add<&'_0 curve448::scalar::Scalar, curve448::scalar::Scalar> for &'_1 curve448::scalar::Scalar}::add]:
-    Source: 'src/scalar.rs', lines 353:12-355:13; this code is generated from a macro invocation at: 'src/scalar.rs', lines 396:0-396:44
+    Source: 'src/scalar.rs', lines 356:12-358:13; this code is generated from a macro invocation at: 'src/scalar.rs', lines 399:0-399:44
     Visibility: public -/
 def Shared1Scalar.Insts.CoreOpsArithAddShared0ScalarScalar.add
   (self : scalar.Scalar) (rhs : scalar.Scalar) : Result scalar.Scalar := do
@@ -5200,7 +5200,7 @@ def scalar.FOUR_C : Array Std.U64 4#usize :=
     ]
 
 /-- [curve448::scalar::schoolbook_mul]: loop body 1:
-    Source: 'src/scalar.rs', lines 246:8-254:9 -/
+    Source: 'src/scalar.rs', lines 249:8-257:9 -/
 @[rust_loop_body]
 def scalar.schoolbook_mul_loop0_loop0.body
   {B : Std.Usize} {N : Std.Usize} (b : Array Std.U64 B) (i : Std.Usize)
@@ -5230,7 +5230,7 @@ def scalar.schoolbook_mul_loop0_loop0.body
   else ok (done (product, carry))
 
 /-- [curve448::scalar::schoolbook_mul]: loop 1:
-    Source: 'src/scalar.rs', lines 246:8-254:9 -/
+    Source: 'src/scalar.rs', lines 249:8-257:9 -/
 @[rust_loop]
 def scalar.schoolbook_mul_loop0_loop0
   {B : Std.Usize} {N : Std.Usize} (b : Array Std.U64 B)
@@ -5244,7 +5244,7 @@ def scalar.schoolbook_mul_loop0_loop0
     (product, carry, j)
 
 /-- [curve448::scalar::schoolbook_mul]: loop body 0:
-    Source: 'src/scalar.rs', lines 242:4-257:5 -/
+    Source: 'src/scalar.rs', lines 245:4-260:5 -/
 @[rust_loop_body]
 def scalar.schoolbook_mul_loop0.body
   {A : Std.Usize} {B : Std.Usize} {N : Std.Usize} (START : Std.Usize) (END :
@@ -5266,7 +5266,7 @@ def scalar.schoolbook_mul_loop0.body
   else ok (done product)
 
 /-- [curve448::scalar::schoolbook_mul]: loop 0:
-    Source: 'src/scalar.rs', lines 242:4-257:5 -/
+    Source: 'src/scalar.rs', lines 245:4-260:5 -/
 @[rust_loop]
 def scalar.schoolbook_mul_loop0
   {A : Std.Usize} {B : Std.Usize} {N : Std.Usize} (START : Std.Usize) (END :
@@ -5280,7 +5280,7 @@ def scalar.schoolbook_mul_loop0
     (product, i)
 
 /-- [curve448::scalar::schoolbook_mul]:
-    Source: 'src/scalar.rs', lines 230:0-259:1 -/
+    Source: 'src/scalar.rs', lines 233:0-262:1 -/
 def scalar.schoolbook_mul
   {A : Std.Usize} {B : Std.Usize} (N : Std.Usize) (START : Std.Usize) (END :
   Std.Usize) (a : Array Std.U64 A) (b : Array Std.U64 B) :
@@ -5290,7 +5290,7 @@ def scalar.schoolbook_mul
   scalar.schoolbook_mul_loop0 START END a b product 0#usize
 
 /-- [curve448::scalar::fold_448]: loop body 0:
-    Source: 'src/scalar.rs', lines 266:4-269:5 -/
+    Source: 'src/scalar.rs', lines 269:4-272:5 -/
 @[rust_loop_body]
 def scalar.fold_448_loop0.body
   {A : Std.Usize} {N : Std.Usize} (limbs : Array Std.U64 A)
@@ -5309,7 +5309,7 @@ def scalar.fold_448_loop0.body
   else ok (done (folded, carry, i))
 
 /-- [curve448::scalar::fold_448]: loop 0:
-    Source: 'src/scalar.rs', lines 266:4-269:5 -/
+    Source: 'src/scalar.rs', lines 269:4-272:5 -/
 @[rust_loop]
 def scalar.fold_448_loop0
   {A : Std.Usize} {N : Std.Usize} (limbs : Array Std.U64 A)
@@ -5322,7 +5322,7 @@ def scalar.fold_448_loop0
     (folded, carry, i)
 
 /-- [curve448::scalar::fold_448]: loop body 1:
-    Source: 'src/scalar.rs', lines 270:4-273:5 -/
+    Source: 'src/scalar.rs', lines 273:4-276:5 -/
 @[rust_loop_body]
 def scalar.fold_448_loop1.body
   {N : Std.Usize} (folded : Array Std.U64 N) (carry : Std.U64) (i : Std.Usize)
@@ -5340,7 +5340,7 @@ def scalar.fold_448_loop1.body
   else ok (done folded)
 
 /-- [curve448::scalar::fold_448]: loop 1:
-    Source: 'src/scalar.rs', lines 270:4-273:5 -/
+    Source: 'src/scalar.rs', lines 273:4-276:5 -/
 @[rust_loop]
 def scalar.fold_448_loop1
   {N : Std.Usize} (folded : Array Std.U64 N) (carry : Std.U64) (i : Std.Usize)
@@ -5352,7 +5352,7 @@ def scalar.fold_448_loop1
     (folded, carry, i)
 
 /-- [curve448::scalar::fold_448]:
-    Source: 'src/scalar.rs', lines 261:0-275:1 -/
+    Source: 'src/scalar.rs', lines 264:0-278:1 -/
 def scalar.fold_448
   {A : Std.Usize} (END : Std.Usize) (N : Std.Usize) (limbs : Array Std.U64 A) :
   Result (Array Std.U64 N)
@@ -5377,7 +5377,7 @@ def scalar.C : Array Std.U64 7#usize :=
     ]
 
 /-- [curve448::scalar::reduce_wide]: loop body 0:
-    Source: 'src/scalar.rs', lines 296:4-301:5 -/
+    Source: 'src/scalar.rs', lines 299:4-304:5 -/
 @[rust_loop_body]
 def scalar.reduce_wide_loop.body
   (high : Std.U64) (folded : Array Std.U64 7#usize) (carry : Std.U64)
@@ -5405,7 +5405,7 @@ def scalar.reduce_wide_loop.body
   else ok (done folded)
 
 /-- [curve448::scalar::reduce_wide]: loop 0:
-    Source: 'src/scalar.rs', lines 296:4-301:5 -/
+    Source: 'src/scalar.rs', lines 299:4-304:5 -/
 @[rust_loop]
 def scalar.reduce_wide_loop
   (high : Std.U64) (folded : Array Std.U64 7#usize) (carry : Std.U64)
@@ -5418,7 +5418,7 @@ def scalar.reduce_wide_loop
     (folded, carry, i)
 
 /-- [curve448::scalar::reduce_wide]:
-    Source: 'src/scalar.rs', lines 278:0-308:1 -/
+    Source: 'src/scalar.rs', lines 281:0-311:1 -/
 def scalar.reduce_wide
   (limbs : Array Std.U64 15#usize) : Result scalar.Scalar := do
   let first ← scalar.fold_448 15#usize 12#usize limbs
@@ -5452,7 +5452,7 @@ def scalar.reduce_wide
   ok a
 
 /-- [curve448::scalar::unpack]: loop body 0:
-    Source: 'src/scalar.rs', lines 169:4-182:5 -/
+    Source: 'src/scalar.rs', lines 172:4-185:5 -/
 @[rust_loop_body]
 def scalar.unpack_loop.body
   {N : Std.Usize} (WORDS : Std.Usize) {BYTES : Std.Usize}
@@ -5486,7 +5486,7 @@ def scalar.unpack_loop.body
   else ok (done limbs)
 
 /-- [curve448::scalar::unpack]: loop 0:
-    Source: 'src/scalar.rs', lines 169:4-182:5 -/
+    Source: 'src/scalar.rs', lines 172:4-185:5 -/
 @[rust_loop]
 def scalar.unpack_loop
   {N : Std.Usize} (WORDS : Std.Usize) {BYTES : Std.Usize}
@@ -5498,7 +5498,7 @@ def scalar.unpack_loop
     (limbs, i)
 
 /-- [curve448::scalar::unpack]:
-    Source: 'src/scalar.rs', lines 166:0-184:1 -/
+    Source: 'src/scalar.rs', lines 169:0-187:1 -/
 def scalar.unpack
   (N : Std.Usize) (WORDS : Std.Usize) {BYTES : Std.Usize}
   (bytes : Array Std.U8 BYTES) :
@@ -5716,22 +5716,26 @@ def ed448.challenge
   scalar.Scalar.from_bytes_mod_order_114 output1
 
 /-- [curve448::scalar::{curve448::scalar::Scalar}::mul]:
-    Source: 'src/scalar.rs', lines 128:4-131:5
+    Source: 'src/scalar.rs', lines 128:4-134:5
     Visibility: public -/
 def scalar.Scalar.mul
   (self : scalar.Scalar) (rhs : scalar.Scalar) : Result scalar.Scalar := do
-  let a ← scalar.schoolbook_mul 15#usize 0#usize 7#usize self rhs
-  scalar.reduce_wide a
+  let product ← scalar.schoolbook_mul 15#usize 0#usize 7#usize self rhs
+  let result ← scalar.reduce_wide product
+  let _ ←
+    Array.Insts.ZeroizeZeroize.zeroize (zeroize.Zeroize.Blanket
+      U64.Insts.ZeroizeDefaultIsZeroes) product
+  ok result
 
 /-- [curve448::scalar::{impl core::ops::arith::Mul<&'_0 curve448::scalar::Scalar, curve448::scalar::Scalar> for &'_1 curve448::scalar::Scalar}::mul]:
-    Source: 'src/scalar.rs', lines 353:12-355:13; this code is generated from a macro invocation at: 'src/scalar.rs', lines 398:0-398:44
+    Source: 'src/scalar.rs', lines 356:12-358:13; this code is generated from a macro invocation at: 'src/scalar.rs', lines 401:0-401:44
     Visibility: public -/
 def Shared1Scalar.Insts.CoreOpsArithMulShared0ScalarScalar.mul
   (self : scalar.Scalar) (rhs : scalar.Scalar) : Result scalar.Scalar := do
   scalar.Scalar.mul self rhs
 
 /-- [curve448::scalar::{impl core::ops::arith::Add<curve448::scalar::Scalar, curve448::scalar::Scalar> for &'_0 curve448::scalar::Scalar}::add]:
-    Source: 'src/scalar.rs', lines 377:12-379:13; this code is generated from a macro invocation at: 'src/scalar.rs', lines 396:0-396:44
+    Source: 'src/scalar.rs', lines 380:12-382:13; this code is generated from a macro invocation at: 'src/scalar.rs', lines 399:0-399:44
     Visibility: public -/
 def Shared0Scalar.Insts.CoreOpsArithAddScalarScalar.add
   (self : scalar.Scalar) (rhs : scalar.Scalar) : Result scalar.Scalar := do
@@ -7094,28 +7098,28 @@ def scalar.Scalar.sub
   ok a
 
 /-- [curve448::scalar::{impl core::ops::arith::Sub<&'_0 curve448::scalar::Scalar, curve448::scalar::Scalar> for curve448::scalar::Scalar}::sub]:
-    Source: 'src/scalar.rs', lines 369:12-371:13; this code is generated from a macro invocation at: 'src/scalar.rs', lines 397:0-397:44
+    Source: 'src/scalar.rs', lines 372:12-374:13; this code is generated from a macro invocation at: 'src/scalar.rs', lines 400:0-400:44
     Visibility: public -/
 def scalar.Scalar.Insts.CoreOpsArithSubShared0ScalarScalar.sub
   (self : scalar.Scalar) (rhs : scalar.Scalar) : Result scalar.Scalar := do
   scalar.Scalar.sub self rhs
 
 /-- [curve448::scalar::{curve448::scalar::Scalar}::neg]:
-    Source: 'src/scalar.rs', lines 134:4-136:5
+    Source: 'src/scalar.rs', lines 137:4-139:5
     Visibility: public -/
 def scalar.Scalar.neg (self : scalar.Scalar) : Result scalar.Scalar := do
   let s ← scalar.Scalar.ZERO
   scalar.Scalar.Insts.CoreOpsArithSubShared0ScalarScalar.sub s self
 
 /-- [curve448::scalar::{impl core::ops::arith::Mul<&'_0 curve448::scalar::Scalar, curve448::scalar::Scalar> for curve448::scalar::Scalar}::mul]:
-    Source: 'src/scalar.rs', lines 369:12-371:13; this code is generated from a macro invocation at: 'src/scalar.rs', lines 398:0-398:44
+    Source: 'src/scalar.rs', lines 372:12-374:13; this code is generated from a macro invocation at: 'src/scalar.rs', lines 401:0-401:44
     Visibility: public -/
 def scalar.Scalar.Insts.CoreOpsArithMulShared0ScalarScalar.mul
   (self : scalar.Scalar) (rhs : scalar.Scalar) : Result scalar.Scalar := do
   scalar.Scalar.mul self rhs
 
 /-- [curve448::scalar::{curve448::scalar::Scalar}::invert]: loop body 0:
-    Source: 'src/scalar.rs', lines 142:8-149:9
+    Source: 'src/scalar.rs', lines 145:8-152:9
     Visibility: public -/
 @[rust_loop_body]
 def scalar.Scalar.invert_loop.body
@@ -7142,7 +7146,7 @@ def scalar.Scalar.invert_loop.body
   else ok (done result)
 
 /-- [curve448::scalar::{curve448::scalar::Scalar}::invert]: loop 0:
-    Source: 'src/scalar.rs', lines 142:8-149:9
+    Source: 'src/scalar.rs', lines 145:8-152:9
     Visibility: public -/
 @[rust_loop]
 def scalar.Scalar.invert_loop
@@ -7154,14 +7158,14 @@ def scalar.Scalar.invert_loop
     (result, i)
 
 /-- [curve448::scalar::{curve448::scalar::Scalar}::invert]:
-    Source: 'src/scalar.rs', lines 139:4-151:5
+    Source: 'src/scalar.rs', lines 142:4-154:5
     Visibility: public -/
 def scalar.Scalar.invert (self : scalar.Scalar) : Result scalar.Scalar := do
   let result ← scalar.Scalar.ONE
   scalar.Scalar.invert_loop self result 446#usize
 
 /-- [curve448::scalar::{impl subtle::ConstantTimeEq for curve448::scalar::Scalar}::ct_eq]:
-    Source: 'src/scalar.rs', lines 323:4-325:5
+    Source: 'src/scalar.rs', lines 326:4-328:5
     Visibility: public -/
 def scalar.Scalar.Insts.SubtleConstantTimeEq.ct_eq
   (self : scalar.Scalar) (other : scalar.Scalar) : Result subtle.Choice := do
@@ -7170,14 +7174,14 @@ def scalar.Scalar.Insts.SubtleConstantTimeEq.ct_eq
   Slice.Insts.SubtleConstantTimeEq.ct_eq U64.Insts.SubtleConstantTimeEq s s1
 
 /-- [curve448::scalar::{curve448::scalar::Scalar}::is_zero]:
-    Source: 'src/scalar.rs', lines 154:4-156:5
+    Source: 'src/scalar.rs', lines 157:4-159:5
     Visibility: public -/
 def scalar.Scalar.is_zero (self : scalar.Scalar) : Result subtle.Choice := do
   let s ← scalar.Scalar.ZERO
   scalar.Scalar.Insts.SubtleConstantTimeEq.ct_eq self s
 
 /-- [curve448::scalar::{curve448::scalar::Scalar}::bit]:
-    Source: 'src/scalar.rs', lines 160:4-163:5
+    Source: 'src/scalar.rs', lines 163:4-166:5
     Visibility: public -/
 def scalar.Scalar.bit
   (self : scalar.Scalar) (i : Std.Usize) : Result subtle.Choice := do
@@ -7194,7 +7198,7 @@ def scalar.Scalar.bit
   subtle.Choice.Insts.CoreConvertFromU8.from i5
 
 /-- [curve448::scalar::{impl subtle::ConditionallySelectable for curve448::scalar::Scalar}::conditional_select]: loop body 0:
-    Source: 'src/scalar.rs', lines 332:8-335:9
+    Source: 'src/scalar.rs', lines 335:8-338:9
     Visibility: public -/
 @[rust_loop_body]
 def
@@ -7216,7 +7220,7 @@ def
   else ok (done limbs)
 
 /-- [curve448::scalar::{impl subtle::ConditionallySelectable for curve448::scalar::Scalar}::conditional_select]: loop 0:
-    Source: 'src/scalar.rs', lines 332:8-335:9
+    Source: 'src/scalar.rs', lines 335:8-338:9
     Visibility: public -/
 @[rust_loop]
 def scalar.Scalar.Insts.SubtleConditionallySelectable.conditional_select_loop
@@ -7231,7 +7235,7 @@ def scalar.Scalar.Insts.SubtleConditionallySelectable.conditional_select_loop
     (a, b, limbs, i)
 
 /-- [curve448::scalar::{impl subtle::ConditionallySelectable for curve448::scalar::Scalar}::conditional_select]:
-    Source: 'src/scalar.rs', lines 329:4-337:5
+    Source: 'src/scalar.rs', lines 332:4-340:5
     Visibility: public -/
 def scalar.Scalar.Insts.SubtleConditionallySelectable.conditional_select
   (a : scalar.Scalar) (b : scalar.Scalar) (choice : subtle.Choice) :

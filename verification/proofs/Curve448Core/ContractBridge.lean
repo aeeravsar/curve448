@@ -383,7 +383,9 @@ theorem scalar_mul_raw (a b : scalar.Scalar) :
     change digit w 14 < 2 ^ 16
     omega
   obtain ⟨r, er, hv, nr⟩ := rust_scalar_reduce_wide_spec w top
-  exact ⟨r, by simp only [scalar.Scalar.mul, ew, bind_ok, er], hv, nr.trans (congrArg (· % q) nw)⟩
+  obtain ⟨_, hw⟩ := _root_.Array.Insts.ZeroizeZeroize.zeroize_succeeds
+    (zeroize.Zeroize.Blanket U64.Insts.ZeroizeDefaultIsZeroes) (fun _ => ⟨0#u64, rfl⟩) w
+  exact ⟨r, by simp only [scalar.Scalar.mul, ew, er, hw, bind_ok], hv, nr.trans (congrArg (· % q) nw)⟩
 
 theorem scalar_select (a b : scalar.Scalar) (c : U8) (hc : c = 0#u8 ∨ c = 1#u8) :
     scalar.Scalar.Insts.SubtleConditionallySelectable.conditional_select a b c =
