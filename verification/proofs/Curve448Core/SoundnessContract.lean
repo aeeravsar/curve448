@@ -304,6 +304,14 @@ theorem x448_base (k : Bytes56) :
       leBytes out = rfc7748 k ((Array.repeat 56#usize 0#u8).set 0#usize 5#u8) := by
   simpa only [bytes_sum, rfc7748_eq] using! x448_base_ladder k
 
+theorem montgomery_mul_clamped (u k : Bytes56) :
+    ∃ out, montgomery.MontgomeryPoint.mul_clamped u k = ok out ∧
+      montgomery.x448 k u = ok out ∧ leBytes out < p ∧ leBytes out = rfc7748 k u := by
+  obtain ⟨out, em, ex, _, _⟩ := MontgomeryProofs.rust_montgomery_point_mul_clamped_spec u k
+  obtain ⟨out', ex', hp, hl⟩ := x448_canonical_and_ladder k u
+  cases Result.ok_injective (ex.symm.trans ex')
+  exact ⟨out, em, ex, hp, hl⟩
+
 theorem diffie_hellman_all_zero_rejection (k u : Bytes56) :
     ∃ opt out, montgomery.diffie_hellman k u = ok opt ∧ montgomery.x448 k u = ok out ∧
       opt.value = out ∧ (opt.flag = 0#u8 ∨ opt.flag = 1#u8) ∧
@@ -520,9 +528,11 @@ theorem decaf_compress_decompress_roundtrip (P : DecafPoint) (hp : validDecaf P)
       opt.flag = 1#u8 ∧ decafEq opt.value P := by
   simpa only [decaf_eq_iff] using! DecafProofs.rust_decaf_compress_decompress_roundtrip P ((valid_decaf P).mpr hp)
 theorem decaf_from_uniform_bytes (bs : Array U8 112#usize) :
-    ∃ P, DecafPoint.from_uniform_bytes bs = ok P ∧ validDecaf P := by
-  obtain ⟨P, e, hp, _⟩ := DecafProofs.rust_decaf_from_uniform_bytes_spec bs
-  exact ⟨P, e, (valid_decaf _).mp hp⟩
+    ∃ P, DecafPoint.from_uniform_bytes bs = ok P ∧ validDecaf P ∧
+      EdwardsProofs.toModelPoint P =
+        Curve448Math.Decaf.fromUniformBytes (Vector.ofFn fun i => ⟨bs[i.val]!.bv⟩) := by
+  obtain ⟨P, e, hp, hm⟩ := DecafProofs.rust_decaf_from_uniform_bytes_spec bs
+  exact ⟨P, e, (valid_decaf _).mp hp, hm⟩
 
 /-! ## SHAKE256 (FIPS 202) -/
 
