@@ -66,9 +66,9 @@ assert_eq!(decoded, point * scalar);
 
 ## Verification
 
-Every cryptographic function in `src/` is translated from Rust MIR into Lean 4 via Charon and Aeneas and proved correct in the Lean 4 kernel (zero `sorry`, `admit`, `native_decide`, or custom axioms). The proofs are paired with RFC 7748, RFC 8032, RFC 9496, and NIST FIPS 202 test vectors, differential tests against OpenSSL, x86-64 release disassembly checks, and Valgrind Memcheck taint analysis.
+Charon and Aeneas translate every cryptographic operation in `src/` from Rust MIR into Lean 4, and the Lean 4 kernel checks their correctness proofs. The extraction list in `scripts/extract-aeneas.sh` excludes standard Rust trait and formatting glue such as `Debug`, `Sum`, and operator forwarding. The proofs are paired with RFC 7748, RFC 8032, RFC 9496, and NIST FIPS 202 test vectors, differential tests against OpenSSL, x86-64 release disassembly checks, and Valgrind Memcheck taint analysis.
 
-GitHub Actions runs every check on every push and pull request, including fresh Rust-to-Lean MIR extraction with a pinned upstream Aeneas release. To run everything locally:
+GitHub Actions runs every check on pushes to `main`, pushes of `v*` tags, and pull requests. This includes fresh Rust MIR extraction with a pinned upstream Aeneas release. Run the full suite from a repository checkout.
 
 ```sh
 ./scripts/verify-all.sh
