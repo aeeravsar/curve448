@@ -9,7 +9,7 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install system tools (OpenSSL, objdump, Valgrind, GCC)
         run: |
@@ -40,7 +40,7 @@ jobs:
   msrv:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Rust MSRV toolchain (1.85.0)
         uses: dtolnay/rust-toolchain@1.85.0
@@ -51,7 +51,7 @@ jobs:
   lean-rust-proofs:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Download pinned upstream Aeneas and Charon release
         run: |
