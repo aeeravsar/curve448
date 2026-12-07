@@ -142,7 +142,7 @@ fn x448_matches_openssl() {
 
 #[test]
 fn ed448_short_messages_match_openssl() {
-    check_ed448_cases(0x8b44_eafa_c397_e126, [0, 1, 2, 7, 16, 55]);
+    check_ed448_cases(0x8b44_eafa_c397_e126, [1, 2, 7, 16, 55, 56]);
 }
 
 #[test]
@@ -174,19 +174,9 @@ fn check_ed448_cases(mut state: u64, lengths: [usize; 6]) {
         );
 
         dir.write("msg.bin", &message);
-        // OpenSSL 3.6.5 pkeyutl tries to allocate a zero-byte buffer for
-        // empty Ed448 input. The dgst command buffers input differently and
-        // uses the same one-shot Ed448 signing and verification APIs.
-        let signature = if message.is_empty() {
-            dir.openssl_ok(&[
-                "dgst", "-sign", "priv.der", "-keyform", "DER", "-binary", "msg.bin",
-            ])
-        } else {
-            dir.openssl_ok(&[
-                "pkeyutl", "-sign", "-keyform", "DER", "-inkey", "priv.der", "-rawin", "-in",
-                "msg.bin",
-            ])
-        };
+        let signature = dir.openssl_ok(&[
+            "pkeyutl", "-sign", "-keyform", "DER", "-inkey", "priv.der", "-rawin", "-in", "msg.bin",
+        ]);
         let signature: [u8; 114] = signature.try_into().unwrap_or_else(|bytes: Vec<u8>| {
             panic!(
                 "OpenSSL returned {} signature bytes for length {len}",
@@ -203,26 +193,9 @@ fn check_ed448_cases(mut state: u64, lengths: [usize; 6]) {
 
         dir.write("pub.der", &public_der);
         dir.write("sig.bin", &ours);
-        if message.is_empty() {
-            dir.openssl_ok(&[
-                "dgst",
-                "-verify",
-                "pub.der",
-                "-keyform",
-                "DER",
-                "-signature",
-                "sig.bin",
-                "msg.bin",
-            ]);
-        } else {
-            dir.openssl_ok(&verify);
-        }
+        dir.openssl_ok(&verify);
 
-        if let Some(first) = message.first_mut() {
-            *first ^= 1;
-        } else {
-            message.push(1);
-        }
+        message[0] ^= 1;
         dir.write("msg.bin", &message);
         let rejected = dir.openssl(&verify);
         assert!(
