@@ -27,7 +27,7 @@ echo "================================================================"
 echo "================================================================"
 echo "Step 2/4: Fresh Rust MIR extraction check, Aeneas proofs & SoundnessContract"
 echo "================================================================"
-./scripts/verify-aeneas.sh
+./scripts/verify-aeneas.sh --require-extraction
 
 echo "================================================================"
 echo "Step 3/4: x86-64 release constant-time disassembly audit"
@@ -39,12 +39,11 @@ if [[ "$skip_ctgrind" -eq 0 ]]; then
     echo "Step 4/4: Valgrind Memcheck constant-time taint audit (ctgrind)"
     echo "================================================================"
     ./scripts/audit-ctgrind.sh
+    echo "================================================================"
+    echo "ALL VERIFICATION GATES PASSED."
+    echo "================================================================"
 else
     echo "================================================================"
-    echo "Step 4/4: Skipped ctgrind (--skip-ctgrind)"
+    echo "ENABLED VERIFICATION GATES PASSED. CTGRIND WAS SKIPPED (--skip-ctgrind)."
     echo "================================================================"
 fi
-
-echo "================================================================"
-echo "ALL VERIFICATION GATES PASSED."
-echo "================================================================"

@@ -70,7 +70,7 @@ echo "==> Building all Aeneas Rust MIR refinement proofs and SoundnessContract"
   lake --wfail build Curve448Core.SoundnessContract
 )
 
-echo "==> Auditing axioms on every public theorem in Curve448Math and Curve448Core"
+echo "==> Auditing axiom declarations and public theorem dependencies in Curve448Math and Curve448Core"
 (cd verification/proofs && lake env lean --stdin <<'LEAN'
 import Lean
 import Curve448Core.SoundnessContract
@@ -84,6 +84,8 @@ import Curve448Core.SoundnessContract
     if m.getRoot == `Curve448Math || m.getRoot == `Curve448Core then
       let modData := env.header.moduleData[i]!
       for c in modData.constNames do
+        if let some (.axiomInfo _) := env.find? c then
+          throwError "unexpected axiom declaration {c}"
         if !Lean.isPrivateName c then
           if let some (.thmInfo _) := env.find? c then
             let axioms ← Lean.collectAxioms c

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export LC_ALL=C
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 check_only=0

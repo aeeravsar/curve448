@@ -7,10 +7,10 @@ if [[ -d "$HOME/.elan/bin" ]]; then
 fi
 
 echo "==> Checking rustdoc (warnings as errors)"
-RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
 
 echo "==> Running clippy (warnings as errors)"
-cargo clippy --all-targets -- -D warnings
+cargo clippy --locked --all-targets -- -D warnings
 
 echo "==> Building standalone Lean 4 mathematical proofs"
 (cd verification/math && lake --wfail build)
@@ -39,6 +39,8 @@ import Curve448Math.Shake256
     if m.getRoot == `Curve448Math then
       let modData := env.header.moduleData[i]!
       for c in modData.constNames do
+        if let some (.axiomInfo _) := env.find? c then
+          throwError "unexpected axiom declaration {c}"
         if !Lean.isPrivateName c then
           if let some (.thmInfo _) := env.find? c then
             let axioms ← Lean.collectAxioms c
@@ -53,6 +55,6 @@ LEAN
 )
 
 echo "==> Running Rust tests and conformance suite"
-cargo test
+cargo test --locked
 
 echo "==> All checks passed."
