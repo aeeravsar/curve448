@@ -2,6 +2,7 @@
 set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+repo_dir=$PWD
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 trap 'echo "FAIL: ctgrind audit (see output above)." >&2' ERR
@@ -85,32 +86,39 @@ pub extern "C" fn audit(input: &[u8; 114]) {
     audit_field(a, b, choice);
     let scalar = audit_scalar(input, a, choice);
 
+    let montgomery_a = MontgomeryPoint(*a);
+    let montgomery_b = MontgomeryPoint(*b);
+    black_box(MontgomeryPoint::conditional_select(&montgomery_a, &montgomery_b, choice));
+    black_box(montgomery_a.ct_eq(&montgomery_b));
     black_box(montgomery::x448(a, b));
     black_box(montgomery::x448_base(a));
-    let ss1 = montgomery::diffie_hellman(a, &MontgomeryPoint(*b));
-    let ss2 = montgomery::diffie_hellman(b, &MontgomeryPoint(*a));
-    let zero_ss = montgomery::SharedSecret::conditional_select(
-        &ss1.unwrap_or(montgomery::diffie_hellman(&[1; 56], &MontgomeryPoint(montgomery::X448_BASEPOINT_BYTES)).unwrap()),
-        &ss2.unwrap_or(montgomery::diffie_hellman(&[1; 56], &MontgomeryPoint(montgomery::X448_BASEPOINT_BYTES)).unwrap()),
-        choice,
-    );
-    black_box(zero_ss.ct_eq(&zero_ss));
+    let ss1 = montgomery::diffie_hellman(a, &montgomery_b);
+    let ss2 = montgomery::diffie_hellman(b, &montgomery_a);
+    let fallback = montgomery::diffie_hellman(&[1; 56], &MontgomeryPoint(montgomery::X448_BASEPOINT_BYTES)).unwrap();
+    let ss1_val = black_box(ss1.unwrap_or(fallback));
+    let ss2_val = black_box(ss2.unwrap_or(fallback));
+    black_box(montgomery::SharedSecret::conditional_select(&ss1_val, &ss2_val, choice));
+    black_box(ss1_val.ct_eq(&ss2_val));
     black_box((ss1, ss2));
 
     let edwards = EdwardsPoint::mul_base(&scalar);
     let doubled = black_box(edwards.double());
+    black_box(edwards.ct_eq(&doubled));
+    black_box(EdwardsPoint::conditional_select(&edwards, &doubled, choice));
     black_box(edwards.add(&doubled));
     black_box(doubled.mul_scalar(&scalar));
     let compressed = black_box(edwards.compress());
+    let encoded = CompressedEdwardsY(*input.last_chunk().unwrap());
+    black_box(compressed.ct_eq(&encoded));
     black_box(compressed.decompress());
-    black_box(CompressedEdwardsY(*input.last_chunk().unwrap()).decompress());
+    black_box(encoded.decompress());
     black_box(edwards.is_torsion_free());
 
     let key = SigningKey::from_bytes(input.first_chunk().unwrap());
     black_box(key.verifying_key());
-    black_box(key.sign(b"ctgrind audit"));
-    let _ = black_box(key.sign_with_context(b"ctgrind audit", b"ctx"));
-    let _ = black_box(key.sign_prehashed(b"ctgrind audit", b"ctx"));
+    black_box(key.sign(a));
+    let _ = black_box(key.sign_with_context(b, b"ctx"));
+    let _ = black_box(key.sign_prehashed(a, b"ctx"));
 
     let decaf = DecafPoint::from_uniform_bytes(input.first_chunk().unwrap());
     black_box(DecafPoint::mul_base(&scalar));
@@ -118,9 +126,13 @@ pub extern "C" fn audit(input: &[u8; 114]) {
     black_box(decaf.add(&doubled));
     black_box(doubled.mul_scalar(&scalar));
     black_box(decaf.ct_eq(&doubled));
+    black_box(DecafPoint::conditional_select(&decaf, &doubled, choice));
     let compressed = black_box(decaf.compress());
+    let encoded = CompressedDecaf(*b);
+    black_box(compressed.ct_eq(&encoded));
+    black_box(CompressedDecaf::conditional_select(&compressed, &encoded, choice));
     black_box(compressed.decompress());
-    black_box(CompressedDecaf(*b).decompress());
+    black_box(encoded.decompress());
 }
 RUST
 
@@ -152,20 +164,67 @@ int main(void) {
 }
 C
 
-# Use the workspace lockfile for curve448 and its dependencies. Build the
-# standalone staticlib with the same host compiler and panic strategy.
-host=$(rustc -vV | sed -n 's/^host: //p')
-unset CARGO_ENCODED_RUSTFLAGS
-RUSTFLAGS="-C panic=abort" cargo build --locked --release --lib \
-    --target "$host" --target-dir "$tmp/target"
-release="$tmp/target/$host/release"
-subtle=("$release"/deps/libsubtle-*.rlib)
-rustc --edition=2024 --crate-type=staticlib --target "$host" -C opt-level=3 -C panic=abort \
-    -L "dependency=$release/deps" -L "dependency=$tmp/target/release/deps" \
-    --extern "curve448=$release/libcurve448.rlib" \
-    --extern "subtle=${subtle[0]}" "$tmp/audit.rs" -o "$tmp/driver/libaudit.a"
+python3 - "$repo_dir" "$tmp" <<'PY'
+import json
+from pathlib import Path
+import sys
 
-gcc -g -O2 "$tmp/driver/main.c" "$tmp/driver/libaudit.a" -o "$tmp/driver/audit"
+repo_dir = Path(sys.argv[1])
+tmp = Path(sys.argv[2])
+repo_path = json.dumps(str(repo_dir), ensure_ascii=False).replace("\x7f", r"\u007f")
+(tmp / "Cargo.toml").write_text(f'''\
+[package]
+name = "ctgrind-audit"
+version = "0.0.0"
+edition = "2024"
+
+[lib]
+path = "audit.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+curve448 = {{ path = {repo_path} }}
+subtle = {{ version = "2.6", default-features = false }}
+
+[profile.release]
+panic = "abort"
+''', encoding="utf-8")
+
+audit_package = '''
+[[package]]
+name = "ctgrind-audit"
+version = "0.0.0"
+dependencies = [
+ "curve448",
+ "subtle",
+]
+'''
+lock = (repo_dir / "Cargo.lock").read_text(encoding="utf-8")
+(tmp / "Cargo.lock").write_text(lock.replace("\nversion = 4\n", "\nversion = 4\n" + audit_package, 1),
+                               encoding="utf-8")
+PY
+
+host=$(rustc -vV | sed -n 's/^host: //p')
+unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
+cargo build --quiet --locked --release --manifest-path "$tmp/Cargo.toml" \
+    --target "$host" --target-dir "$tmp/target" --message-format=json > "$tmp/build.json"
+archive=$(python3 - "$tmp/build.json" <<'PY'
+import json
+import sys
+
+archives = []
+with open(sys.argv[1], encoding="utf-8") as output:
+    for line in output:
+        message = json.loads(line)
+        if message["reason"] == "compiler-artifact" and message["target"]["name"] == "ctgrind_audit":
+            archives.extend(path for path in message["filenames"] if path.endswith(".a"))
+if len(archives) != 1:
+    sys.exit(f"Expected one ctgrind_audit static library, found {len(archives)}.")
+print(archives[0])
+PY
+)
+
+gcc -g -O2 "$tmp/driver/main.c" "$archive" -o "$tmp/driver/audit"
 valgrind --error-exitcode=1 --track-origins=yes "$tmp/driver/audit"
 
 echo "PASS: ctgrind reported 0 Valgrind errors."
