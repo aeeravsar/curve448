@@ -7,23 +7,16 @@ audit_dir=$(mktemp -d)
 trap 'rm -rf -- "$audit_dir"' EXIT
 
 cargo rustc --quiet --locked --release --lib --target-dir "$audit_dir" -- \
-    -C debuginfo=1 -C symbol-mangling-version=v0 --emit=obj
+    -C codegen-units=1 -C debuginfo=1 -C symbol-mangling-version=v0 --emit=obj="$audit_dir/curve448.o"
 
-shopt -s nullglob
-objects=("$audit_dir"/release/deps/curve448-*.o)
-if (( ${#objects[@]} != 1 )); then
-    echo "ERROR: expected one curve448 release object, found ${#objects[@]}" >&2
-    exit 1
-fi
-
-objdump -f "${objects[0]}" > "$audit_dir/header"
+objdump -f "$audit_dir/curve448.o" > "$audit_dir/header"
 if ! awk '/^architecture: i386:x86-64,/ { found = 1 } END { exit !found }' "$audit_dir/header"; then
     echo "ERROR: the curve448 release object must be x86-64" >&2
     exit 1
 fi
 
 objdump -d --demangle --reloc --no-show-raw-insn --wide --line-numbers --inlines \
-    --disassemble-zeroes "${objects[0]}" > "$audit_dir/disassembly"
+    --disassemble-zeroes "$audit_dir/curve448.o" > "$audit_dir/disassembly"
 
 python3 - "$audit_dir/disassembly" <<'PY'
 from collections import Counter, defaultdict
@@ -40,8 +33,17 @@ required = {
     "edwards::EdwardsPoint::add", "edwards::EdwardsPoint::double",
     "edwards::EdwardsPoint::add_affine", "edwards::EdwardsPoint::mul_base",
     "edwards::EdwardsPoint::is_torsion_free", "edwards::EdwardsPoint::odd_multiples::<8>",
-    "edwards::EdwardsPoint::mul_scalar", "decaf::DecafPoint::compress",
+    "edwards::EdwardsPoint::mul_scalar", "edwards::EdwardsPoint::compress",
+    "edwards::CompressedEdwardsY::decompress",
+    "<curve448::edwards::EdwardsPoint as subtle::ConstantTimeEq>::ct_eq",
+    "<curve448::edwards::EdwardsPoint as subtle::ConditionallySelectable>::conditional_select",
+    "decaf::DecafPoint::compress", "decaf::DecafPoint::from_uniform_bytes", "decaf::DecafPoint::map",
     "decaf::CompressedDecaf::decompress",
+    "<curve448::decaf::DecafPoint as subtle::ConstantTimeEq>::ct_eq",
+    "<curve448::decaf::DecafPoint as subtle::ConditionallySelectable>::conditional_select",
+    "ed448::SigningKey::sign", "ed448::SigningKey::verifying_key", "ed448::SigningKey::expand",
+    "ed448::SigningKey::sign_inner", "ed448::SigningKey::sign_with_context",
+    "ed448::SigningKey::sign_prehashed",
     "shake256::keccak_f1600", "shake256::Shake256::new", "shake256::Shake256::update",
     "shake256::Shake256::absorb_block", "shake256::Shake256::finalize_into::<64>",
     "shake256::Shake256::finalize_into::<114>",
@@ -66,6 +68,10 @@ public_loop_functions = {
     "edwards::EdwardsPoint::mul_scalar",
     "edwards::EdwardsPoint::mul_base",
     "edwards::EdwardsPoint::is_torsion_free",
+    "ed448::SigningKey::expand",
+    "ed448::SigningKey::sign_inner",
+    "ed448::SigningKey::sign_with_context",
+    "ed448::SigningKey::sign_prehashed",
     "montgomery::diffie_hellman",
     "montgomery::x448",
     "shake256::keccak_f1600",
@@ -111,7 +117,8 @@ standalone = set()
 errors = []
 function = None
 start = 0
-inline = set()
+leaf_inline = set()
+caller_inline = set()
 in_instructions = False
 
 with open(sys.argv[1], encoding="utf-8") as disassembly:
@@ -123,24 +130,28 @@ with open(sys.argv[1], encoding="utf-8") as disassembly:
             start = int(match[1], 16) if match else 0
             if function:
                 standalone.add(function)
-            inline.clear()
+            leaf_inline.clear()
+            caller_inline.clear()
             in_instructions = False
             continue
 
         match = instruction.fullmatch(line)
         if not match:
-            if not line:
-                continue
             if in_instructions:
-                inline.clear()
+                caller_inline.clear()
                 in_instructions = False
+            # Objdump repeats the leaf header only when the innermost function changes.
+            if line.endswith(":"):
+                leaf_inline.clear()
             for name, (leaf, caller) in inline_helpers.items():
-                if line == leaf or (caller and line.startswith("inlined by ") and line.endswith(caller)):
-                    inline.add(name)
+                if line == leaf:
+                    leaf_inline.add(name)
+                if caller and line.startswith("inlined by ") and line.endswith(caller):
+                    caller_inline.add(name)
             continue
 
         in_instructions = True
-        names = inline | {function} if function else inline
+        names = leaf_inline | caller_inline | ({function} if function else set())
 
         offset = int(match[1], 16) - start
         # Strip address comments and inline relocation annotations from operands.
@@ -161,12 +172,13 @@ with open(sys.argv[1], encoding="utf-8") as disassembly:
                 errors.append(f"{name} at +{offset:#x}: integer division: {line.strip()}")
             if is_jump:
                 count["jumps"] += 1
-                if name not in public_loop_functions:
+                if name.split(".", 1)[0] not in public_loop_functions:
                     errors.append(
                         f"{name} at +{offset:#x}: unexpected conditional jump in branchless function: {assembly}"
                     )
 
-for name in sorted((required | standalone) - counts.keys()):
+covered = {name.split(".", 1)[0] for name in counts}
+for name in sorted((required - covered) | (standalone - counts.keys())):
     errors.append(f"{name}: no compiled instructions found")
 
 labels = {
