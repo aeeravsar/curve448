@@ -1,0 +1,3 @@
+/target
+.lake/
+/verification/proofs/lake-manifest.json

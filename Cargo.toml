@@ -1,0 +1,23 @@
+[package]
+name = "curve448"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Unlicense"
+description = "no_std, zero-unsafe Rust implementation of Curve448 (X448, Ed448, Decaf448) formally verified in Lean 4"
+readme = "README.md"
+repository = "https://github.com/aeeravsar/curve448"
+documentation = "https://docs.rs/curve448"
+keywords = ["curve448", "ed448", "x448", "decaf448", "cryptography"]
+categories = ["cryptography", "no-std"]
+exclude = [".github/", "scripts/", "verification/", "VERIFICATION.md"]
+
+[dependencies]
+subtle = { version = "2.6", default-features = false }
+zeroize = { version = "1.8", default-features = false, features = ["derive"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

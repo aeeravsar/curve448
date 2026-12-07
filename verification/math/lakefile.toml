@@ -1,0 +1,15 @@
+name = "curve448_math"
+version = "0.1.0"
+defaultTargets = ["Curve448Math"]
+
+[[lean_lib]]
+name = "Curve448Math"
+roots = [
+  "Curve448Math",
+  "Curve448Math.Montgomery",
+  "Curve448Math.Edwards",
+  "Curve448Math.Decaf",
+  "Curve448Math.PrimeP",
+  "Curve448Math.PrimeQ",
+  "Curve448Math.Shake256",
+]

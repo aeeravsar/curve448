@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system tools (OpenSSL, objdump, Valgrind, GCC)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            binutils gcc libc6-dev openssl valgrind
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Install Elan and Lean 4
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Run Rust, standalone Lean 4, RFC, and OpenSSL verification
+        run: ./scripts/verify.sh
+
+      - name: Audit x86-64 release disassembly for constant-time codegen
+        run: ./scripts/audit-ct.sh
+
+      - name: Run Valgrind Memcheck constant-time taint audit
+        run: ./scripts/audit-ctgrind.sh
+
+  msrv:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust MSRV toolchain (1.85.0)
+        uses: dtolnay/rust-toolchain@1.85.0
+
+      - name: Test curve448 on MSRV
+        run: cargo test --locked
+
+  lean-rust-proofs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download pinned upstream Aeneas and Charon release
+        run: |
+          AENEAS_TAG="nightly-2026.12.06-7d2dc39"
+          AENEAS_SHA256="c9f6cd72aa7c83dee711df34cea76002f34b03729bc60b7f74166725226c6225"
+          curl -fsSL "https://github.com/AeneasVerif/aeneas/releases/download/${AENEAS_TAG}/aeneas-linux-x86_64.tar.gz" \
+            -o "$RUNNER_TEMP/aeneas.tar.gz"
+          echo "${AENEAS_SHA256}  $RUNNER_TEMP/aeneas.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/aeneas"
+          tar -xzf "$RUNNER_TEMP/aeneas.tar.gz" -C "$RUNNER_TEMP/aeneas"
+
+      - name: Install Charon-compatible Rust nightly
+        run: |
+          channel="$(awk -F'"' '/^channel =/ { print $2; exit }' "$RUNNER_TEMP/aeneas/rust-toolchain")"
+          rustup toolchain install "$channel" --profile minimal --component rustc-dev --no-self-update
+
+      - name: Install Elan and Lean 4
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Re-extract Rust MIR and verify all Lean 4 proofs and axioms
+        env:
+          AENEAS_BIN: ${{ runner.temp }}/aeneas
+        run: ./scripts/verify-aeneas.sh --require-extraction
